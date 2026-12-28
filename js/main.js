@@ -9,16 +9,6 @@
    5. Janela "Fale conosco" e envio do formulário
    ========================================================== */
 /* ==========================================================
-   0. SEMPRE COMEÇAR NO TOPO AO CARREGAR O SITE
-   ========================================================== */
-if ('scrollRestoration' in history) {
-  history.scrollRestoration = 'manual';
-}
-window.addEventListener('pageshow', function () {
-  /* se o endereço tem um #, como "#planos", respeita e vai até a seção */
-  if (!location.hash) window.scrollTo(0, 0);
-});
-/* ==========================================================
    1. CONFIGURAÇÕES  (é o que você mais vai querer trocar)
    ========================================================== */
 /* Coloque aqui o WhatsApp da empresa: 55 + DDD + número, sem espaços. Ex.: 5544999999999 */
@@ -60,6 +50,11 @@ document.querySelectorAll('a[href^="#"]:not(.pular)').forEach(function (link) {
     if (id.length > 1 && !alvo) return;
     e.preventDefault();
     var destino = alvo ? alvo.getBoundingClientRect().top + window.scrollY - 36 : 0;
+    /* quem desativou animações vai direto para a seção */
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      window.scrollTo(0, destino);
+      return;
+    }
     var inicio = window.scrollY, dist = destino - inicio, dur = 250, t0 = null;
     function passo(t) {
       if (!t0) t0 = t;
@@ -137,11 +132,11 @@ formContato.addEventListener('submit', function (e) {
     ['.plan:nth-child(1)', 'da-esq'],
     ['.plan:nth-child(2)', 'da-baixo'],
     ['.plan:nth-child(3)', 'da-dir'],
-    /* depoimentos */
-    ['#depoimentos h2, #depoimentos .lead', 'da-esq'],
-    ['.grid3 blockquote:nth-child(1)', 'da-esq'],
-    ['.grid3 blockquote:nth-child(2)', 'da-baixo'],
-    ['.grid3 blockquote:nth-child(3)', 'da-dir'],
+    /* situações comuns */
+    ['#situacoes h2, #situacoes .lead', 'da-esq'],
+    ['.grid3 .caso:nth-child(1)', 'da-esq'],
+    ['.grid3 .caso:nth-child(2)', 'da-baixo'],
+    ['.grid3 .caso:nth-child(3)', 'da-dir'],
     /* dúvidas */
     ['#duvidas h2', 'da-esq'],
     ['.faq', 'da-dir'],
