@@ -6,20 +6,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Termos de Uso · Ativo Contabilidade</title>
 <meta name="description" content="Condições de uso do site da Ativo Contabilidade.">
-<meta name="theme-color" content="#222a3b">
+<meta name="theme-color" content="#141a27">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Source+Sans+3:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=Inter:wght@400..600&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
-<header class="topbar">
-  <div class="wrap bar">
-    <a class="brand" href="index.html" aria-label="Ativo Contabilidade, página inicial"><img src="logo.webp" alt="" width="641" height="709"><span>Ativo Contabilidade</span></a>
-    <nav aria-label="Menu principal"><a href="index.html">Início</a><a href="index.html#servicos">Serviços</a><a href="index.html#planos">Planos</a><a href="index.html#duvidas">Dúvidas</a></nav>
+<header class="topbar" id="topbar">
+  <div class="bar">
+    <a class="brand" href="index.html" aria-label="Ativo Contabilidade, página inicial">
+      <img class="marca-escura" src="marca.webp" alt="" width="168" height="116"><img class="marca-clara" src="marca-clara.webp" alt="" width="168" height="116">
+      <span><b>Ativo</b><small>Contabilidade</small></span>
+    </a>
+    <nav id="menu" aria-label="Menu principal"><a href="index.html">Início</a><a href="index.html#servicos">Serviços</a><a href="index.html#como-funciona">Como funciona</a><a href="index.html#planos">Planos</a><a href="index.html#duvidas">Dúvidas</a><a href="index.html#contato">Contato</a></nav>
+    <a class="btn btn-topo" href="index.html#contato">Fale conosco</a>
+    <button class="abre-menu" id="abre-menu" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
   </div>
 </header>
 <main id="conteudo" class="wrap legal" tabindex="-1">
@@ -45,10 +50,9 @@
 <h2>Contato</h2>
 <p>Ativo Contabilidade<br>Rua Washington Luís, 25, Zona 7, Cianorte/PR, CEP 87200-000<br>Telefone e WhatsApp: <a href="https://wa.me/554430196237">(44) 3019-6237</a></p>
 </main>
-<div class="wrap">
-<footer class="rodape-simples">
-  <p>© 2026 Direitos Reservados · <a href="termos.html">Termos de Uso</a> · <a href="politica-de-privacidade.html">Política de Privacidade</a></p>
+<footer class="escuro rodape-simples">
+  <div class="wrap"><p>© 2026 Direitos Reservados · <a href="termos.html">Termos de Uso</a> · <a href="politica-de-privacidade.html">Política de Privacidade</a></p></div>
 </footer>
-</div>
+<script src="js/main.js" defer></script>
 </body>
 </html>

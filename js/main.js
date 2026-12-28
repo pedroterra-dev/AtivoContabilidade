@@ -4,9 +4,11 @@
    ÍNDICE
    1. Configurações (WhatsApp, Instagram, Facebook)
    2. Links de WhatsApp, Facebook e Instagram
-   3. Rolagem suave do menu
-   4. Barra inferior (aparece ao rolar)
-   5. Janela "Fale conosco" e envio do formulário
+   3. Barra do topo e menu do celular
+   4. Envio do formulário
+   5. Animação ao rolar
+   6. Números do topo contando de zero
+   7. Máscara do telefone
    ========================================================== */
 /* ==========================================================
    1. CONFIGURAÇÕES  (é o que você mais vai querer trocar)
@@ -41,145 +43,105 @@ document.querySelectorAll('a[data-instagram]').forEach(function (a) {
 });
 
 /* ==========================================================
-   3. ROLAGEM SUAVE DO MENU
-   ========================================================== */
-document.querySelectorAll('a[href^="#"]:not(.pular)').forEach(function (link) {
-  link.addEventListener('click', function (e) {
-    var id = link.getAttribute('href');
-    var alvo = id.length > 1 ? document.querySelector(id) : null;
-    if (id.length > 1 && !alvo) return;
-    e.preventDefault();
-    var destino = alvo ? alvo.getBoundingClientRect().top + window.scrollY - 36 : 0;
-    /* quem desativou animações vai direto para a seção */
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      window.scrollTo(0, destino);
-      return;
-    }
-    var inicio = window.scrollY, dist = destino - inicio, dur = 250, t0 = null;
-    function passo(t) {
-      if (!t0) t0 = t;
-      var p = Math.min((t - t0) / dur, 1);
-      var suave = 1 - Math.pow(1 - p, 3);
-      window.scrollTo(0, inicio + dist * suave);
-      if (p < 1) requestAnimationFrame(passo);
-    }
-    requestAnimationFrame(passo);
-  });
-});
-
-/* ==========================================================
-   4. BARRA INFERIOR (aparece ao rolar a página)
-   ========================================================== */
-var bottombar = document.getElementById('bottombar');
-function marcaBarraInferior() {
-  bottombar.classList.toggle('visible', window.scrollY > 300);
-}
-window.addEventListener('scroll', marcaBarraInferior, { passive: true });
-marcaBarraInferior();
-
-/* ==========================================================
-   5. JANELA "FALE CONOSCO" E ENVIO DO FORMULÁRIO
-   ========================================================== */
-var modal = document.getElementById('modal-contato');
-document.getElementById('abrir-contato').addEventListener('click', function () { modal.showModal(); });
-document.getElementById('modal-fechar').addEventListener('click', function () { modal.close(); });
-modal.addEventListener('click', function (e) { if (e.target === modal) modal.close(); });
-var formContato = document.querySelector('#modal-contato form');
-var msgForm = document.getElementById('msg-form');
-formContato.addEventListener('submit', function (e) {
-  e.preventDefault();
-  var botao = formContato.querySelector('button[type="submit"]');
-  botao.disabled = true;
-  botao.textContent = 'Enviando...';
-  msgForm.textContent = '';
-  fetch(formContato.action, {
-    method: 'POST',
-    headers: { 'Accept': 'application/json' },
-    body: new FormData(formContato)
-  })
-    .then(function (r) { return r.json(); })
-    .then(function (dados) {
-      if (!dados.success) throw new Error();
-      formContato.reset();
-      msgForm.textContent = 'Mensagem enviada! Em breve entraremos em contato.';
-    })
-    .catch(function () {
-      msgForm.textContent = 'Não foi possível enviar agora. Tente de novo ou fale pelo WhatsApp.';
-    })
-    .finally(function () {
-      botao.disabled = false;
-      botao.textContent = 'Enviar mensagem';
-    });
-});
-/* ==========================================================
-   6. ANIMAÇÃO: CONTEÚDO ENTRA PELAS LATERAIS AO ROLAR
-   Cada linha: ['seletor', 'direção']
-   direção: 'da-esq' (vem da esquerda), 'da-dir' (vem da direita), 'da-baixo'
+   3. BARRA DO TOPO E MENU DO CELULAR
    ========================================================== */
 (function () {
-  var grupos = [
-    /* topo */
-    ['.hero-texto', 'da-esq'],
-    ['.hero-foto', 'da-dir'],
-    /* por que ter um contador */
-    ['#comparar h2, #comparar .lead', 'da-esq'],
-    ['#comparar .tbl', 'da-dir'],
-    /* o que fazemos */
-    ['.servicos-foto', 'da-esq'],
-    ['.servicos-texto', 'da-dir'],
-    /* planos */
-    ['#planos h2, #planos .lead', 'da-esq'],
-    ['.plan:nth-child(1)', 'da-esq'],
-    ['.plan:nth-child(2)', 'da-baixo'],
-    ['.plan:nth-child(3)', 'da-dir'],
-    /* situações comuns */
-    ['#situacoes h2, #situacoes .lead', 'da-esq'],
-    ['.grid3 .caso:nth-child(1)', 'da-esq'],
-    ['.grid3 .caso:nth-child(2)', 'da-baixo'],
-    ['.grid3 .caso:nth-child(3)', 'da-dir'],
-    /* dúvidas */
-    ['#duvidas h2', 'da-esq'],
-    ['.faq', 'da-dir'],
-    /* rodapé */
-    ['.rodape-info', 'da-esq'],
-    ['.mapa-box', 'da-dir']
-  ];
+  var barra = document.getElementById('topbar');
+  var botao = document.getElementById('abre-menu');
+  if (!barra || !botao) return;
+  var temFoto = barra.classList.contains('transparente');
 
-  var itens = [];
-  grupos.forEach(function (g) {
-    document.querySelectorAll(g[0]).forEach(function (el) {
-      el.classList.add('revela', g[1]);
-      itens.push(el);
-    });
-  });
-
-  /* navegador antigo: mostra tudo sem animar */
-  if (!('IntersectionObserver' in window)) {
-    itens.forEach(function (el) { el.classList.add('visivel'); });
-    return;
+  function pinta() {
+    if (!temFoto) return;
+    /* transparente só no começo da página e com o menu fechado */
+    barra.classList.toggle('transparente', window.scrollY < 40 && !barra.classList.contains('aberto'));
   }
+  function menu(abrir) {
+    barra.classList.toggle('aberto', abrir);
+    botao.setAttribute('aria-expanded', String(abrir));
+    botao.setAttribute('aria-label', abrir ? 'Fechar menu' : 'Abrir menu');
+    pinta();
+  }
+  botao.addEventListener('click', function () { menu(!barra.classList.contains('aberto')); });
+  barra.querySelectorAll('nav a, .brand').forEach(function (a) {
+    a.addEventListener('click', function () { menu(false); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && barra.classList.contains('aberto')) { menu(false); botao.focus(); }
+  });
+  window.matchMedia('(min-width: 1021px)').addEventListener('change', function () { menu(false); });
+  window.addEventListener('scroll', pinta, { passive: true });
+  pinta();
+})();
 
+/* ==========================================================
+   4. ENVIO DO FORMULÁRIO
+   ========================================================== */
+(function () {
+  var form = document.getElementById('form-contato');
+  if (!form) return;
+  var aviso = document.getElementById('msg-form');
+  var botao = form.querySelector('button[type="submit"]');
+  var opcoes = form.querySelectorAll('input[name="assunto"]');
+
+  /* exige pelo menos um assunto marcado */
+  function confereAssunto() {
+    var marcado = form.querySelector('input[name="assunto"]:checked');
+    opcoes[0].setCustomValidity(marcado ? '' : 'Marque pelo menos uma opção.');
+  }
+  opcoes.forEach(function (o) { o.addEventListener('change', confereAssunto); });
+  confereAssunto();
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var dados = new FormData(form);
+    /* junta os assuntos marcados em um campo só, para chegar completo no e-mail */
+    dados.set('assunto', dados.getAll('assunto').join(', '));
+    botao.disabled = true;
+    botao.textContent = 'Enviando...';
+    aviso.textContent = '';
+    fetch(form.action, { method: 'POST', headers: { 'Accept': 'application/json' }, body: dados })
+      .then(function (r) { return r.json(); })
+      .then(function (resposta) {
+        if (!resposta.success) throw new Error();
+        form.reset();
+        confereAssunto();
+        aviso.textContent = 'Mensagem enviada! Em breve entraremos em contato.';
+      })
+      .catch(function () {
+        aviso.textContent = 'Não foi possível enviar agora. Tente de novo ou fale pelo WhatsApp.';
+      })
+      .finally(function () {
+        botao.disabled = false;
+        botao.textContent = 'Enviar mensagem';
+      });
+  });
+})();
+
+/* ==========================================================
+   5. ANIMAÇÃO AO ROLAR (cada bloco sobe de leve ao aparecer)
+   ========================================================== */
+(function () {
+  if (!('IntersectionObserver' in window)) return;
+  var itens = document.querySelectorAll('.cab, .card, .tbl, #situacoes .vidro, .plan, .faq, .contato-form, .rodape > div');
   var observador = new IntersectionObserver(function (entradas) {
     entradas.forEach(function (e) {
       if (!e.isIntersecting) return;
-      var el = e.target;
-      el.classList.add('visivel');
-      observador.unobserve(el);   /* anima só na primeira vez */
-      /* depois da animação, tira as classes para não atrapalhar
-         os efeitos de hover dos planos e botões */
-      setTimeout(function () {
-        el.classList.remove('revela', 'da-esq', 'da-dir', 'da-baixo', 'visivel');
-      }, 1000);
+      observador.unobserve(e.target);
+      e.target.classList.add('visivel');
+      /* depois tira as classes, para não atrapalhar o efeito de passar o mouse */
+      setTimeout(function () { e.target.classList.remove('revela', 'visivel'); }, 800);
     });
-  }, { threshold: 0.1, rootMargin: '0px 0px -6% 0px' });
+  }, { threshold: 0.08 });
+  itens.forEach(function (el) { el.classList.add('revela'); observador.observe(el); });
+})();
 
-  itens.forEach(function (el) { observador.observe(el); });
-})();/* ==========================================================
-   7. NÚMEROS DO TOPO CONTANDO DE ZERO
-   Anima os números dentro de ".hero .stats b" (ex.: "+30 anos", "+100")
+/* ==========================================================
+   6. NÚMEROS DO TOPO CONTANDO DE ZERO
+   Anima os números dentro de ".stats b" (ex.: "+30 anos", "+100")
    ========================================================== */
 (function () {
-  var caixa = document.querySelector('.hero .stats');
+  var caixa = document.querySelector('.stats');
   if (!caixa) return;
 
   var itens = [];
@@ -223,8 +185,10 @@ formContato.addEventListener('submit', function (e) {
   }, { threshold: 0.4 });
 
   observador.observe(caixa);
-})();/* ==========================================================
-   8. MÁSCARA DO TELEFONE NO FORMULÁRIO  →  (44) 99999-9999
+})();
+
+/* ==========================================================
+   7. MÁSCARA DO TELEFONE NO FORMULÁRIO  →  (44) 99999-9999
    ========================================================== */
 (function () {
   var campo = document.getElementById('telefone');
